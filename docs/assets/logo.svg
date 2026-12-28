@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="140" viewBox="0 0 480 140" role="img" aria-labelledby="title">
+  <title id="title">FocusCoin</title>
+  <defs>
+    <!-- Same vertical gradient as the app icon: coin_light to coin_deep. -->
+    <linearGradient id="coin" x1="54" y1="24" x2="54" y2="84" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F7C766"/>
+      <stop offset="1" stop-color="#E9A52F"/>
+    </linearGradient>
+  </defs>
+  <!-- Coin mark: drawn in the 108-unit space of ic_launcher_foreground.xml, centred at (70, 70). -->
+  <g transform="translate(70 70) scale(1.8) translate(-54 -54)">
+    <circle cx="54" cy="54" r="30" fill="url(#coin)"/>
+    <circle cx="54" cy="54" r="26" fill="none" stroke="#1A1305" stroke-opacity="0.25" stroke-width="1.2"/>
+    <circle cx="54" cy="43.5" r="5.5" fill="#1A1305"/>
+    <path d="M51.2 47.5 L56.8 47.5 L59.5 65 L48.5 65 Z" fill="#1A1305"/>
+  </g>
+  <text x="142" y="89" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="56" font-weight="700" letter-spacing="-0.5"><tspan fill="#7D8590">Focus</tspan><tspan fill="#E9A52F">Coin</tspan></text>
+</svg>

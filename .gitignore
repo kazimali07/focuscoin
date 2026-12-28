@@ -1,0 +1,37 @@
+# This is an allow-list: everything at the root is ignored unless it is listed below with "!".
+# Private files (signing keys, local notes, build output) therefore can't be added by mistake.
+/*
+
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/README.md
+!/AGENTS.md
+!/LICENSE
+!/THIRD_PARTY_NOTICES.md
+!/app/
+!/docs/
+!/gradle/
+!/build.gradle.kts
+!/settings.gradle.kts
+!/gradle.properties
+!/gradlew
+!/gradlew.bat
+
+# From tools/, only the script that rebuilds the bundled adult-site list.
+!/tools/
+/tools/*
+!/tools/build-adult-list.py
+
+# Still ignored inside the allowed folders.
+/app/build/
+*.jks
+*.keystore
+keystore.properties
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+
+# gradle/wrapper/gradle-wrapper.jar stays committable: no rule above matches it.

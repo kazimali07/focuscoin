@@ -1,0 +1,290 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FocusCoin</string>
+    <string name="accessibility_description">FocusCoin uses this to see which app is in front so it can cover the apps you chose to block. During a focus session it also reads the address bar in Chrome to check for websites you chose to block. It does not read anything else on your screen and it stores none of it.</string>
+
+    <string name="notification_channel_name">Focus session</string>
+    <string name="notification_title">Focus session active</string>
+    <string name="notification_text">Tap a coin to unlock</string>
+    <string name="notification_text_multi">%1$s locked. Tap a coin to unlock.</string>
+
+    <!-- SPEC 13.4 formatters blockList, blockCount and profileNames -->
+    <plurals name="count_apps">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <plurals name="count_websites">
+        <item quantity="one">%d website</item>
+        <item quantity="other">%d websites</item>
+    </plurals>
+    <string name="block_list_both">%1$s, %2$s</string>
+    <string name="block_count">%1$s blocked</string>
+    <string name="names_separator">", "</string>
+    <string name="names_last_pair">%1$s and %2$s</string>
+    <!-- SPEC 14.3 blockList with adult sites -->
+    <string name="block_list_with_adult">%1$s, adult sites</string>
+    <string name="block_list_adult_only">Adult sites</string>
+
+    <string name="action_add_coin">Add coin</string>
+    <string name="action_choose_apps">Choose apps</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="action_close">Close</string>
+    <string name="action_emergency_unlock">Emergency unlock</string>
+
+    <string name="tap_locked_title">Locked</string>
+    <string name="tap_locked_body">%1$s. Tap a coin to unlock.</string>
+    <string name="tap_locked_title_profile">%1$s locked</string>
+    <string name="tap_unlocked_title">Unlocked</string>
+    <string name="tap_unlocked_title_profile">%1$s unlocked</string>
+    <string name="tap_unlocked_body">Session length %1$s.</string>
+    <string name="tap_unknown_title">Unknown coin</string>
+    <string name="tap_unknown_body_idle">This coin isn\'t registered with FocusCoin.</string>
+    <string name="tap_unknown_body_locked">Use a registered coin to unlock.</string>
+    <string name="tap_no_apps_title">Nothing to block yet</string>
+    <string name="tap_no_apps_body">Choose apps or websites for %1$s, then tap your coin again.</string>
+    <string name="tap_service_off_title">Blocking is turned off</string>
+    <string name="tap_service_off_body">Turn on the FocusCoin accessibility service, then tap your coin again.</string>
+
+    <string name="block_title_suffix">" is locked"</string>
+    <string name="block_session_line">Focus session · %1$s</string>
+    <string name="block_session_line_multi">%1$s · %2$s</string>
+    <string name="block_hint">Tap a coin to unlock</string>
+    <string name="block_hint_one_profile">Tap your %1$s coin to unlock</string>
+    <string name="block_hint_many_profiles">Tap the coin for each profile to unlock</string>
+    <string name="block_back_home">Back to home screen</string>
+    <string name="block_leave_site">Leave this site</string>
+
+    <string name="nfc_unsupported">This device has no NFC</string>
+
+    <!-- Shared actions -->
+    <string name="action_cancel">Cancel</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_finish">Finish</string>
+    <string name="action_skip">Skip for now</string>
+    <string name="action_get_started">Get started</string>
+    <string name="action_turn_on">Turn on</string>
+    <string name="action_allow">Allow</string>
+    <string name="action_fix">Fix</string>
+    <string name="action_save_coin">Save coin</string>
+    <string name="action_save">Save</string>
+    <string name="action_open_app_info">Open app info</string>
+    <string name="status_on">On</string>
+    <string name="status_off">Off</string>
+    <string name="status_unavailable">Not available</string>
+
+    <!-- Accessibility labels -->
+    <string name="cd_settings">Settings</string>
+    <string name="cd_back">Back</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_more">More options</string>
+    <string name="cd_search_clear">Clear search</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_apps">Apps</string>
+    <string name="nav_coins">Coins</string>
+    <string name="nav_history">History</string>
+
+    <!-- Home -->
+    <string name="home_title">FocusCoin</string>
+    <string name="home_idle_title">Unlocked</string>
+    <string name="home_idle_body">Tap a coin on the back of your phone to start a focus session.</string>
+    <string name="home_locked_title">Locked</string>
+    <string name="home_started_line">Started %1$s · %2$s</string>
+    <string name="home_locked_hint">Tap a coin to unlock</string>
+    <string name="alert_service_title">Blocking is off</string>
+    <string name="alert_service_body">Turn on the accessibility service so FocusCoin can block apps.</string>
+    <string name="alert_nfc_title">NFC is off</string>
+    <string name="alert_nfc_body">Turn on NFC to use your coins.</string>
+    <string name="alert_coins_title">No coins yet</string>
+    <string name="alert_coins_body">Add a coin to start locking.</string>
+    <string name="alert_nothing_title">Nothing to block</string>
+    <string name="alert_nothing_body">Choose apps or websites for %1$s.</string>
+    <string name="action_choose">Choose</string>
+    <string name="profile_status_locked">Locked</string>
+    <string name="profile_status_unlocked">Unlocked</string>
+    <string name="profile_card_nothing">Nothing to block yet</string>
+    <string name="profile_card_no_coin">No coin</string>
+    <string name="stat_today">Today</string>
+    <string name="stat_week">Last 7 days</string>
+    <plurals name="apps_blocked_count">
+        <item quantity="one">%d app blocked</item>
+        <item quantity="other">%d apps blocked</item>
+    </plurals>
+
+    <!-- Apps -->
+    <string name="apps_title">Blocked apps</string>
+    <string name="apps_search">Search apps</string>
+    <string name="apps_section_blocked">Blocked (%1$d)</string>
+    <string name="apps_section_all">All apps</string>
+    <string name="apps_locked_notice">Session active. You can add apps, but not remove them until you unlock.</string>
+    <string name="apps_no_results">No apps match your search</string>
+    <string name="apps_websites_row">Websites</string>
+    <plurals name="apps_websites_count">
+        <item quantity="one">%d blocked in Chrome</item>
+        <item quantity="other">%d blocked in Chrome</item>
+    </plurals>
+    <string name="apps_websites_none">None blocked</string>
+    <!-- SPEC 14.4: second line when the selected profile blocks adult sites -->
+    <plurals name="apps_websites_count_adult">
+        <item quantity="one">Adult sites and %d more blocked</item>
+        <item quantity="other">Adult sites and %d more blocked</item>
+    </plurals>
+    <string name="apps_websites_adult_only">Adult sites blocked in Chrome</string>
+    <string name="apps_profile_settings_row">Profile settings</string>
+
+    <!-- Profile settings (SPEC 13.5) -->
+    <string name="profile_settings_title">Profile settings</string>
+    <string name="profile_name_row">Name</string>
+    <string name="profile_rename">Rename</string>
+    <string name="profile_name_label">Profile name</string>
+    <string name="profile_name_empty">Enter a profile name</string>
+    <string name="profile_name_duplicate">You already have a profile called %1$s</string>
+    <string name="profile_emergency_switch">Allow emergency unlock</string>
+    <string name="profile_emergency_on">The 60-second emergency unlock can end this profile\'s session.</string>
+    <string name="profile_emergency_off">Only this profile\'s coin can end its session.</string>
+    <string name="profile_emergency_locked">Can\'t be turned on during a session.</string>
+    <string name="profile_delete">Delete profile</string>
+    <string name="profile_delete_title">Delete %1$s?</string>
+    <string name="profile_delete_body">Its coins, apps and websites are removed. Past sessions stay in History.</string>
+    <string name="profile_delete_locked">Unlock this profile before deleting it.</string>
+    <string name="profile_delete_only">You need at least one profile.</string>
+
+    <!-- Websites -->
+    <string name="websites_title">Blocked websites</string>
+    <string name="websites_body">Blocked in Chrome while a focus session is running. Subdomains are included, so youtube.com also covers m.youtube.com.</string>
+    <string name="websites_locked_notice">Session active. You can add websites, but not remove them until you unlock.</string>
+    <string name="websites_field_label">Add a website</string>
+    <string name="websites_field_placeholder">example.com</string>
+    <string name="websites_add">Add</string>
+    <string name="websites_error_invalid">Enter a site like example.com</string>
+    <string name="websites_error_duplicate">%1$s is already on the list</string>
+    <string name="websites_section_blocked">Blocked (%1$d)</string>
+    <string name="websites_remove">Remove %1$s</string>
+    <string name="websites_empty_title">No websites blocked</string>
+    <string name="websites_empty_body">Add a site to block it in Chrome during a session.</string>
+    <!-- SPEC 14.4 "Block adult sites" card; %1$s is the list size grouped by thousands -->
+    <string name="websites_adult_switch">Block adult sites</string>
+    <string name="websites_adult_caption">A built-in list of %1$s known adult sites. It can\'t cover every site: add any it misses below.</string>
+    <string name="websites_adult_locked">Can\'t be turned off during a session.</string>
+
+    <!-- Coins -->
+    <string name="coins_title">Coins</string>
+    <string name="coin_meta">Added %1$s · Last used %2$s</string>
+    <string name="coin_meta_never">Added %1$s · Never used</string>
+    <string name="coin_caption_any_screen">Works from any screen</string>
+    <string name="coin_caption_app_open">Works while FocusCoin is open</string>
+    <string name="coin_rename">Rename</string>
+    <string name="coin_delete">Delete</string>
+    <string name="coin_delete_title">Delete %1$s?</string>
+    <string name="coin_delete_body">You won\'t be able to lock or unlock with this coin.</string>
+    <string name="coin_rename_title">Rename coin</string>
+    <string name="coin_rename_label">Coin name</string>
+    <string name="coins_empty_title">No coins yet</string>
+    <string name="coins_empty_body">Register an NFC coin to start locking apps.</string>
+    <string name="coins_empty_action">Add your first coin</string>
+    <string name="coins_locked_notice">Session active. Coins in a locked profile can\'t be added or deleted until you unlock.</string>
+    <string name="relative_just_now">just now</string>
+    <string name="relative_minutes">%1$dm ago</string>
+    <string name="relative_hours">%1$dh ago</string>
+    <string name="relative_days">%1$dd ago</string>
+
+    <!-- Add coin -->
+    <string name="add_coin_title">Add a coin</string>
+    <string name="add_coin_switch">Set up for taps from any screen</string>
+    <string name="add_coin_switch_caption">Writes a small FocusCoin tag to the coin so it works even when the app is closed. This replaces anything already stored on the coin.</string>
+    <string name="add_coin_prompt">Hold a coin against the back of your phone</string>
+    <string name="add_coin_duplicate">This coin is already registered as %1$s.</string>
+    <string name="add_coin_name_title">Name your coin</string>
+    <string name="add_coin_name_label">Coin name</string>
+    <string name="add_coin_name_counter">%1$d/%2$d</string>
+    <string name="add_coin_write_failed">Couldn\'t write to this coin. It will still work while FocusCoin is open.</string>
+    <string name="add_coin_default_name">Coin %1$d</string>
+    <string name="add_coin_nfc_off">NFC is off</string>
+    <string name="add_coin_profile_group">Profile</string>
+    <string name="add_coin_new_profile">New profile</string>
+
+    <!-- History -->
+    <string name="history_title">History</string>
+    <string name="history_week_label">Last 7 days</string>
+    <plurals name="history_sessions">
+        <item quantity="one">%d session</item>
+        <item quantity="other">%d sessions</item>
+    </plurals>
+    <string name="history_emergency_used">Emergency unlocks: %1$d of %2$d this month</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
+    <string name="history_range">%1$s – %2$s</string>
+    <string name="history_range_active">%1$s – now</string>
+    <string name="chip_coin">Coin</string>
+    <string name="chip_emergency">Emergency</string>
+    <plurals name="history_attempts">
+        <item quantity="one">%d blocked attempt</item>
+        <item quantity="other">%d blocked attempts</item>
+    </plurals>
+    <string name="history_empty_title">No sessions yet</string>
+    <string name="history_empty_body">Your focus sessions will show up here.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_blocking">Blocking</string>
+    <string name="settings_accessibility">Accessibility service</string>
+    <string name="settings_nfc">NFC</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_section_emergency">Emergency unlock</string>
+    <string name="settings_emergency_left">%1$d of %2$d left this month</string>
+    <string name="settings_emergency_resets">Resets %1$s</string>
+    <string name="settings_section_about">About</string>
+    <string name="settings_version">Version %1$s</string>
+
+    <!-- SPEC 14.7 App PIN -->
+    <string name="settings_section_privacy">Privacy</string>
+    <string name="settings_app_pin">App PIN</string>
+    <string name="pin_action_set">Set PIN</string>
+    <string name="pin_action_change">Change</string>
+    <string name="pin_action_turn_off">Turn off</string>
+    <string name="pin_forget_caption">If you forget it, a tap of one of your coins resets it.</string>
+    <string name="pin_choose_title">Choose a PIN</string>
+    <string name="pin_choose_body">4 digits. You\'ll enter it each time you open FocusCoin.</string>
+    <string name="pin_confirm_title">Enter it again</string>
+    <string name="pin_mismatch">Those didn\'t match. Try again.</string>
+    <string name="pin_current_title">Enter your current PIN</string>
+    <string name="pin_enter_title">Enter your PIN</string>
+    <string name="pin_wrong">Wrong PIN</string>
+    <string name="pin_wait">Try again in %1$d s</string>
+    <string name="pin_forgot">Forgot PIN?</string>
+    <string name="cd_pin_delete">Delete</string>
+    <string name="pin_snackbar_set">PIN set</string>
+    <string name="pin_snackbar_changed">PIN changed</string>
+    <string name="pin_snackbar_off">PIN turned off</string>
+    <string name="pin_reset_title">Reset your PIN</string>
+    <string name="pin_reset_body">Hold one of your coins to the back of the phone.</string>
+    <string name="pin_reset_unregistered">That coin isn\'t registered.</string>
+    <string name="pin_reset_nfc_off">Turn on NFC to reset your PIN with a coin.</string>
+    <string name="pin_reset_open_nfc">Open NFC settings</string>
+
+    <!-- Onboarding -->
+    <string name="onb_welcome_title">Lock distracting apps with a tap</string>
+    <string name="onb_welcome_body">Tap an NFC coin on your phone to block the apps that pull you away. Tap it again to get them back.</string>
+    <string name="onb_blocking_title">Turn on blocking</string>
+    <string name="onb_blocking_body">FocusCoin uses an Android accessibility service to see which app is on screen, so it can cover the ones you\'ve blocked. During a session it also checks the address bar in Chrome for websites you\'ve blocked. Nothing leaves your phone.</string>
+    <string name="onb_help_toggle">Setting greyed out?</string>
+    <string name="onb_help_body">Android restricts this for apps installed outside the Play Store. Open App info for FocusCoin, tap the menu in the top corner, choose Allow restricted settings, then try again.</string>
+    <string name="onb_notifications_body">Shows a timer while a session is running</string>
+    <string name="onb_coin_title">Add your first coin</string>
+    <string name="onb_apps_title">Choose apps to block</string>
+
+    <!-- Emergency -->
+    <string name="emergency_title">Emergency unlock</string>
+    <string name="emergency_body">For when you really need an app and don\'t have your coin. You get %1$d a month.</string>
+    <string name="emergency_left_line">%1$d of %2$d left · resets %3$s</string>
+    <string name="emergency_start">Start %1$d-second wait</string>
+    <string name="emergency_stay">Stay on this screen. Leaving restarts the wait.</string>
+    <string name="emergency_keep">Keep session locked</string>
+    <string name="emergency_unlock_now">Unlock now</string>
+    <string name="emergency_none_title">No emergency unlocks left</string>
+    <string name="emergency_none_body">Resets %1$s. Until then, use a coin.</string>
+    <string name="emergency_ends_profile">This ends your %1$s session.</string>
+    <string name="emergency_which_profile">Which profile?</string>
+    <string name="emergency_profile_off">Emergency unlock is off</string>
+</resources>
