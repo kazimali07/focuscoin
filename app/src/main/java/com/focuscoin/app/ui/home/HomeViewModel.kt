@@ -82,7 +82,6 @@ class HomeViewModel(app: Application, private val container: AppContainer) : Vie
                 sites = b.lists.sites[profile.id].orEmpty().size,
                 hasCoin = b.coins.any { it.profileId == profile.id },
                 allowEmergency = profile.allowEmergency,
-                adult = profile.blockAdult,
             )
         }
         val nothingToBlock = cards.firstOrNull { it.hasCoin && it.listEmpty }

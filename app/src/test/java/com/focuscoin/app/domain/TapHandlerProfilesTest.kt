@@ -1,5 +1,6 @@
 package com.focuscoin.app.domain
 
+import com.focuscoin.app.data.Profile
 import com.focuscoin.app.data.TestWorld
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
@@ -43,6 +44,16 @@ class TapHandlerProfilesTest {
         twoProfiles()
         val empty = world.addProfile("Work", "04EE")
         assertEquals(TapOutcome.NeedsSetup(SetupProblem.NOTHING_TO_BLOCK, empty, "Work"), handler.handle("04EE"))
+        assertTrue(world.sessionDao.all().isEmpty())
+    }
+
+    /** A profile from v1.3 may still have the retired switch stored as on; it blocks nothing, so it does not count. */
+    @Test
+    fun r2_theRetiredSwitchDoesNotCountAsSomethingToBlock() = runTest {
+        val old = world.profileDao.insert(Profile(name = "Old", createdAt = 1L, retiredSwitch = true))
+        world.profiles.load()
+        assertEquals(WriteResult.OK, world.coins.add("04EE", "Old coin", false, old).result)
+        assertEquals(TapOutcome.NeedsSetup(SetupProblem.NOTHING_TO_BLOCK, old, "Old"), handler.handle("04EE"))
         assertTrue(world.sessionDao.all().isEmpty())
     }
 

@@ -7,18 +7,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import java.text.NumberFormat
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -26,8 +22,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import com.focuscoin.app.R
 import com.focuscoin.app.ui.components.BackTopBar
 import com.focuscoin.app.ui.components.EmptyState
-import com.focuscoin.app.ui.components.FcCard
-import com.focuscoin.app.ui.components.FcSwitch
 import com.focuscoin.app.ui.components.FcTextField
 import com.focuscoin.app.ui.components.FullScreen
 import com.focuscoin.app.ui.components.GlobeTile
@@ -47,7 +41,7 @@ private val UrlKeyboard = KeyboardOptions(
     imeAction = ImeAction.Done,
 )
 
-/** Blocked websites (SPEC 12.7), with the "Block adult sites" card (SPEC 14.4). */
+/** Blocked websites (SPEC 12.7). */
 @Composable
 fun WebsitesScreen(state: WebsitesUiState, callbacks: WebsitesCallbacks) {
     FullScreen(header = { BackTopBar(stringResource(R.string.websites_title), callbacks.onBack, label = state.profileLabel) }) {
@@ -56,8 +50,6 @@ fun WebsitesScreen(state: WebsitesUiState, callbacks: WebsitesCallbacks) {
             Spacer(Modifier.height(FcSpace.lg))
             NoticeBanner(stringResource(R.string.websites_locked_notice))
         }
-        Spacer(Modifier.height(FcSpace.lg))
-        AdultCard(state, callbacks.onBlockAdultChange)
         Spacer(Modifier.height(FcSpace.xxl))
         FcTextField(
             value = state.input,
@@ -88,37 +80,6 @@ fun WebsitesScreen(state: WebsitesUiState, callbacks: WebsitesCallbacks) {
             }
         }
         Spacer(Modifier.height(FcSpace.lg))
-    }
-}
-
-/** SPEC 14.4: the "Block adult sites" switch, built like the emergency switch of Profile settings. */
-@Composable
-private fun AdultCard(state: WebsitesUiState, onChange: (Boolean) -> Unit) {
-    val enabled = state.adultSwitchEnabled
-    FcCard(Modifier.fillMaxWidth()) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = FcSize.touchTarget)
-                .toggleable(value = state.blockAdult, enabled = enabled, role = Role.Switch, onValueChange = onChange),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(FcSpace.md),
-        ) {
-            Text(
-                stringResource(R.string.websites_adult_switch),
-                Modifier.weight(1f),
-                style = FcType.bodyStrong,
-                color = if (enabled) FcColors.textPrimary else FcColors.textSecondary,
-            )
-            FcSwitch(state.blockAdult, null, enabled = enabled)
-        }
-        Spacer(Modifier.height(FcSpace.xs))
-        val count = remember(state.adultCount) { NumberFormat.getIntegerInstance().format(state.adultCount) }
-        Text(
-            if (enabled) stringResource(R.string.websites_adult_caption, count) else stringResource(R.string.websites_adult_locked),
-            style = FcType.bodySmall,
-            color = FcColors.textSecondary,
-        )
     }
 }
 

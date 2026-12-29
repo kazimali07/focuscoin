@@ -161,13 +161,12 @@ internal object TapOutcomeExtras {
     private const val KIND = "outcome_kind"
     private const val VALUE = "outcome_value"
     private const val SITES = "outcome_sites"
-    private const val ADULT = "outcome_adult"
     private const val PROFILE_ID = "outcome_profile_id"
     private const val PROFILE_NAME = "outcome_profile_name"
 
     fun write(intent: Intent, outcome: TapOutcome): Intent = when (outcome) {
         is TapOutcome.Locked -> intent.putExtra(KIND, "locked").putExtra(VALUE, outcome.appCount.toLong())
-            .putExtra(SITES, outcome.siteCount).putExtra(ADULT, outcome.adult).putExtra(PROFILE_NAME, outcome.profileName)
+            .putExtra(SITES, outcome.siteCount).putExtra(PROFILE_NAME, outcome.profileName)
         is TapOutcome.Unlocked -> intent.putExtra(KIND, "unlocked").putExtra(VALUE, outcome.durationMs)
             .putExtra(PROFILE_NAME, outcome.profileName)
         is TapOutcome.UnknownCoin -> intent.putExtra(KIND, if (outcome.whileLocked) "unknown_locked" else "unknown_idle")
@@ -182,7 +181,7 @@ internal object TapOutcomeExtras {
         val name = intent.getStringExtra(PROFILE_NAME).orEmpty()
         val profileId = intent.getLongExtra(PROFILE_ID, 0)
         return when (intent.getStringExtra(KIND)) {
-            "locked" -> TapOutcome.Locked(name, value.toInt(), intent.getIntExtra(SITES, 0), intent.getBooleanExtra(ADULT, false))
+            "locked" -> TapOutcome.Locked(name, value.toInt(), intent.getIntExtra(SITES, 0))
             "unlocked" -> TapOutcome.Unlocked(name, value)
             "unknown_locked" -> TapOutcome.UnknownCoin(true)
             "unknown_idle" -> TapOutcome.UnknownCoin(false)

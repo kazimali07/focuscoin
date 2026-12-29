@@ -102,7 +102,7 @@ class DebugActivity : ComponentActivity() {
         withContext(Dispatchers.IO) { container.database.clearAllTables() }
         val now = container.clock.now()
         val db = container.database
-        db.profileDao().insert(Profile(id = Profiles.FIRST_ID, name = Profiles.FIRST_NAME, allowEmergency = true, createdAt = now, blockAdult = false))
+        db.profileDao().insert(Profile(id = Profiles.FIRST_ID, name = Profiles.FIRST_NAME, allowEmergency = true, createdAt = now))
         Websites.DEFAULT_SITES.forEach { db.blockedSiteDao().insert(BlockedSite(Profiles.FIRST_ID, it, now)) }
         container.prefs.setOnboardingComplete(false)
         container.loadAll()
@@ -160,15 +160,14 @@ class DebugActivity : ComponentActivity() {
     }
 
     /**
-     * SPEC 13.6, 14.8: `seed`, then the profile "Night" (no emergency unlock, adult sites blocked) with its
-     * coin and two websites, no apps.
+     * SPEC 13.6: `seed`, then the profile "Night" (no emergency unlock) with its coin and two websites, no
+     * apps.
      */
     private suspend fun seed2(container: AppContainer) {
         seed(container)
         val now = container.clock.now()
         val db = container.database
-        // SPEC 14.8: Night blocks adult sites; Focus (from seed and reset) keeps the switch off.
-        val night = db.profileDao().insert(Profile(name = NIGHT_NAME, allowEmergency = false, createdAt = now - DAY, blockAdult = true))
+        val night = db.profileDao().insert(Profile(name = NIGHT_NAME, allowEmergency = false, createdAt = now - DAY))
         db.coinDao().insert(Coin(uidHex = "04AABBCCDDEEFF", name = "Night coin", createdAt = now - DAY, launchRecordWritten = true, profileId = night))
         listOf("example.com", "example.org").forEach { db.blockedSiteDao().insert(BlockedSite(night, it, now - DAY)) }
         container.loadAll()

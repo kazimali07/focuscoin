@@ -133,7 +133,7 @@ private fun Hero(state: HomeUiState, callbacks: HomeCallbacks) {
 @Composable
 private fun startedLine(profile: ProfileCardState): String {
     val text = rememberProfileText()
-    return stringResource(R.string.home_started_line, clockText(profile.startedAtMs), text.blockCount(profile.apps, profile.sites, profile.adult))
+    return stringResource(R.string.home_started_line, clockText(profile.startedAtMs), text.blockCount(profile.apps, profile.sites))
 }
 
 /** One profile on multi-profile Home (SPEC 13.5). Tapping it opens the Apps tab on that profile. */
@@ -167,7 +167,7 @@ private fun ProfileCard(state: HomeUiState, profile: ProfileCardState, callbacks
                 when {
                     !profile.hasCoin -> stringResource(R.string.profile_card_no_coin)
                     profile.listEmpty -> stringResource(R.string.profile_card_nothing)
-                    else -> text.blockList(profile.apps, profile.sites, profile.adult)
+                    else -> text.blockList(profile.apps, profile.sites)
                 },
                 style = FcType.bodySmall,
                 color = FcColors.textSecondary,

@@ -58,7 +58,6 @@ class AppsViewModel(
     ) { entries, q, p, profiles ->
         AppCatalog.buildState(entries, q, p.blocked, locked = p.locked).copy(
             blockedSiteCount = p.siteCount,
-            blockAdult = p.profile.blockAdult,
             profiles = profiles.map { ProfileChoice(it.id, it.name) },
             selectedProfileId = p.profile.id,
             selectedProfileName = p.profile.name,

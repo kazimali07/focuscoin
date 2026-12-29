@@ -69,9 +69,6 @@ fun AppsScreen(state: AppsUiState, callbacks: AppsCallbacks) {
         CardRow(
             title = stringResource(R.string.apps_websites_row),
             subtitle = when {
-                // SPEC 14.4: the second line mentions adult sites when the selected profile blocks them.
-                state.blockAdult && count == 0 -> stringResource(R.string.apps_websites_adult_only)
-                state.blockAdult -> pluralStringResource(R.plurals.apps_websites_count_adult, count, count)
                 count == 0 -> stringResource(R.string.apps_websites_none)
                 else -> pluralStringResource(R.plurals.apps_websites_count, count, count)
             },

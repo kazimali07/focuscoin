@@ -8,7 +8,8 @@ import com.focuscoin.app.domain.EndReason
 
 /**
  * A profile owns coins, a block list and its own session (SPEC 13.1, 13.3). Order is always by [id].
- * [blockAdult] is the "Block adult sites" switch (SPEC 14.1, 14.3): off for a new profile.
+ * [retiredSwitch] is unused: a switch removed after v1.3 kept its state in this column. The column stays
+ * so the version-4 table is unchanged and every build that uses it can open the same database (SPEC 14).
  */
 @Entity(tableName = "profiles")
 data class Profile(
@@ -16,7 +17,7 @@ data class Profile(
     val name: String,
     val allowEmergency: Boolean = true,
     val createdAt: Long,
-    @ColumnInfo(defaultValue = "0") val blockAdult: Boolean = false,
+    @ColumnInfo(name = "blockAdult", defaultValue = "0") val retiredSwitch: Boolean = false,
 )
 
 /** [profileId] refers to [Profile.id]; there are no SQL foreign keys (SPEC 13.3). */

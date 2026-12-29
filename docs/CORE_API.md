@@ -1,10 +1,9 @@
-# FocusCoin core API (for the UI work), v1.3 adult sites and app PIN (on top of v1.2 profiles)
+# FocusCoin core API (for the UI work), v1.3 app PIN (on top of v1.2 profiles)
 
 Get the container anywhere with `context.appContainer` (extension in `FocusCoinApp.kt`). Packages are `com.focuscoin.app.*`. Profile order is always by `id`; the first profile is the one with the lowest id (normally 1, "Focus"). Every guard below is enforced in the repository, so the UI only disables controls and explains why; a refused call changes nothing and returns the result named.
 
 ## AppContainer
 - `clock: Clock` (`now()`, `zone()`), `scope: CoroutineScope` (process lifetime), `database` (Room version 4; `migration1To2`, `migration2To3`, `migration3To4` and `seedCallback` registered; never a destructive fallback).
-- `adultSiteList: AdultSiteList` (SPEC 14.2) and `adultDomainCount: Int` (size of the shipped list, from `R.integer.adult_domain_count`, for the Websites caption). The container calls `adultSiteList.ensureLoaded()` at process start when any profile has `blockAdult` on and whenever `profileRepository.profiles` shows one on.
 - Repositories: `profileRepository`, `sessionRepository`, `coinRepository`, `blockedAppRepository`, `blockedSiteRepository`, `prefs`.
 - `activeBlocks: StateFlow<List<ActiveBlock>>`: one entry per LOCKED profile, in profile order. Loaded at process start and updated synchronously by every repository call, so it is current as soon as a call returns. Empty means no profile is locked. This is the one source for "any locked", the blocker and the notification.
 - `suspend loadAll()`: re-reads profiles, open sessions and both block lists from Room (process start and debug reset only).
@@ -16,13 +15,12 @@ Get the container anywhere with `context.appContainer` (extension in `FocusCoinA
 - `EndReason { COIN, EMERGENCY }`; `SetupProblem { NOTHING_TO_BLOCK, SERVICE_OFF }` (`NO_APPS` is gone).
 - `WriteResult { OK, SESSION_ACTIVE, DUPLICATE, INVALID_NAME, NOT_FOUND, ONLY_PROFILE, INVALID_PROFILE_NAME, DUPLICATE_PROFILE_NAME }`.
 - `TapOutcome`:
-  - `Locked(profileName, appCount, siteCount, adult = false)` (`adult`: the profile blocks adult sites, SPEC 14.4); `Unlocked(profileName, durationMs)`; `UnknownCoin(whileLocked)` (`whileLocked` = any profile locked); `NeedsSetup(problem, profileId, profileName)`; `Ignored`.
+  - `Locked(profileName, appCount, siteCount)`; `Unlocked(profileName, durationMs)`; `UnknownCoin(whileLocked)` (`whileLocked` = any profile locked); `NeedsSetup(problem, profileId, profileName)`; `Ignored`.
   - Display-only intents (`TapActivity.displayIntent`) carry every field.
-- `ActiveBlock(profileId, profileName, apps: Set<String>, domains: Set<String>, allowEmergency, startedAt, adult: Boolean = false)`; `adult` is the profile's `blockAdult` (SPEC 14.3).
-- `AdultSiteMatcher` (SPEC 14.2): `AdultSiteMatcher.from(Sequence<String>)` / `from(Iterable<String>)`, `size`, `match(host): String?` (host, then each parent with two or more labels, longest first; a single label never matches). Holds a sorted `LongArray` of 64-bit FNV-1a hashes only.
+- `ActiveBlock(profileId, profileName, apps: Set<String>, domains: Set<String>, allowEmergency, startedAt)`.
 - `EmergencyStatus(used, left, resetDate)` + `available` (whole phone, 3 per month); `DayTotal(date, focusMs)`.
 - Entities (`data/Entities.kt`):
-  - `Profile(id, name, allowEmergency = true, createdAt, blockAdult = false)`. `blockAdult` is the "Block adult sites" switch; column `INTEGER NOT NULL DEFAULT 0`. `Migration(3, 4)` adds it and sets it to 1 on every existing profile; fresh installs and new profiles start with it off.
+  - `Profile(id, name, allowEmergency = true, createdAt, retiredSwitch = false)`. `retiredSwitch` (column `blockAdult`) is unused and stays only so the version-4 table is unchanged (SPEC 14).
   - `Coin(id, uidHex, name, createdAt, lastUsedAt?, launchRecordWritten, profileId)`.
   - `BlockedApp(profileId, packageName, addedAt)`, primary key (`profileId`, `packageName`).
   - `BlockedSite(profileId, domain, addedAt)`, primary key (`profileId`, `domain`).
@@ -36,7 +34,6 @@ Get the container anywhere with `context.appContainer` (extension in `FocusCoinA
 - `suspend checkName(name, exceptId: Long? = null): WriteResult`: validates a name for the add-coin "New profile" field or the rename dialog before saving. Returns OK, INVALID_PROFILE_NAME ("Enter a profile name") or DUPLICATE_PROFILE_NAME ("You already have a profile called {name}").
 - `suspend rename(id, name): WriteResult`: allowed while LOCKED; also rewrites the name on that profile's sessions in the same transaction. Can return NOT_FOUND, INVALID_PROFILE_NAME or DUPLICATE_PROFILE_NAME.
 - `suspend setAllowEmergency(id, allow): WriteResult`: turning the switch on while that profile is LOCKED gives SESSION_ACTIVE; turning it off is always allowed. NOT_FOUND for a missing profile.
-- `suspend setBlockAdult(id, on): WriteResult` (SPEC 14.1): turning it off while that profile is LOCKED gives SESSION_ACTIVE; turning it on is always allowed. NOT_FOUND for a missing profile. Fires the change, so `activeBlocks` (`adult`) is current on return. `anyBlockAdult: Boolean`.
 - `suspend delete(id): WriteResult`: removes the profile, its coins, blocked apps and blocked sites in one transaction; finished sessions stay. Returns ONLY_PROFILE for the only profile, SESSION_ACTIVE while it is LOCKED, NOT_FOUND for a missing one. After an OK, navigate to the Apps tab on `first()`.
 - There is no `create`: a profile is created only with its first coin, by `CoinRepository.addToNewProfile`.
 
@@ -74,12 +71,9 @@ Get the container anywhere with `context.appContainer` (extension in `FocusCoinA
   - `suspend remove(profileId, domain)`: SESSION_ACTIVE while that profile is LOCKED, NOT_FOUND.
 - A fresh install gives profile 1 the four default sites; a profile created later starts empty.
 
-## AdultSiteList (`data/`, SPEC 14.2)
-- `AdultSiteList(context, scope)` (or `(scope, open: (String) -> InputStream?, io)` for tests). `matcher: StateFlow<AdultSiteMatcher?>`: null until loaded. `ensureLoaded()`: starts one read off the main thread (idempotent). Reads `ASSET` = `adult_domains.txt` and, when present, `DEBUG_ASSET` = `adult_domains_debug.txt` (debug builds only: `focuscoin-adult-test.example`). Nothing read is logged.
-
 ## TapHandler (R2–R5 per profile)
 - `suspend handle(uidHex): TapOutcome`: resolves the coin, then its profile, and changes only that profile.
-  - R2 (SPEC 14.1): a profile locks with at least one app, one website, or `blockAdult` on; otherwise NOTHING_TO_BLOCK.
+  - R2 (SPEC 13.2): a profile locks with at least one app or one website; otherwise NOTHING_TO_BLOCK.
   - The debounce is 3000 ms per profile, so another profile's coin inside the window is accepted.
   - An unknown tag is still `Ignored` inside any profile's window, as in v1.1.
   - The UI never calls this; it comes through `nfcRouter`.
@@ -89,9 +83,8 @@ Get the container anywhere with `context.appContainer` (extension in `FocusCoinA
   - `blockList(apps, sites)` gives "4 apps", "4 apps, 2 websites" or "1 website".
   - `blockCount(apps, sites)` gives "… blocked".
   - `profileNames(names)` gives "Focus", "Focus and Night" or "Focus, Night and Work".
-  - SPEC 14.3: `blockList(apps, sites, adult = false)` and `blockCount(apps, sites, adult = false)`; with `adult` the text ends ", adult sites" ("4 apps, 2 websites, adult sites"), and is "Adult sites" with no apps and no websites ("Adult sites blocked").
-  - Never call `blockList` or `blockCount` with both counts zero and `adult` false; the result is then "".
-- The pure versions are `Formatters.blockList/blockCount(apps, sites, [adult,] words)` and `Formatters.profileNames(names, words)`; `ProfileText.words` supplies the words. `ListWords` gained `withAdult` ("%1$s, adult sites") and `adultOnly` ("Adult sites").
+  - Never call `blockList` or `blockCount` with both counts zero; the result is then "".
+- The pure versions are `Formatters.blockList/blockCount(apps, sites, words)` and `Formatters.profileNames(names, words)`; `ProfileText.words` supplies the words.
 - Other helpers are unchanged: `Formatters.duration/timer/shortDate/clockTime`, `StatsCalculator`, `Websites`, `rememberNowMillis`.
 
 ## EmergencyPolicy
@@ -117,9 +110,8 @@ Get the container anywhere with `context.appContainer` (extension in `FocusCoinA
   - The confirm press calls `sessionRepository.emergencyUnlock(profileId)` for the profile the wait was for.
 
 ## Blocker (pure parts, JVM-tested)
-- `BlockDecider.coverTarget(active: List<ActiveBlock>, ownPackage, windows, adultMatcher: AdultSiteMatcher? = null): Cover?`:
+- `BlockDecider.coverTarget(active: List<ActiveBlock>, ownPackage, windows): Cover?`:
   - The window walk is as in 12.5, over the union of the active apps and domains.
-  - SPEC 14.3: for a window host the `Site` domain is the website-list match when there is one, otherwise `adultMatcher.match(host)` when some active block has `adult`. `Cover.profiles` are the blocks whose own domains match plus those with `adult` when the matcher matched. A null matcher matches no adult site.
   - `Cover(target: CoverTarget, profiles: List<ActiveBlock>)`: `profiles` are the blocking profiles in profile order, never empty.
 - Values on `Cover` for the 13.5 block screen:
   - `profileIds` and `profileNames`.
@@ -131,7 +123,7 @@ Get the container anywhere with `context.appContainer` (extension in `FocusCoinA
   - Calls `onEmergencyUnlock(cover.emergencyCandidates)`.
   - Draws `BlockScreen(BlockUiState(name, icon, elapsedMs = now - cover.startedAt, kind, blockingProfiles = cover.profileNames, multiProfile, emergencyOffered = cover.emergencyOffered), …)`; `multiProfile` follows `profileRepository.profiles`.
 - `AppWindow`, `SupportedBrowsers`, `AddressBar`, `BrowserHostTracker` are unchanged.
-- The service reads the address bar while some LOCKED profile has a website or `adult`, passes `adultSiteList.matcher.value` to the decider, and re-evaluates when `activeBlocks` or the matcher changes.
+- The service reads the address bar while some LOCKED profile has a website, and re-evaluates when `activeBlocks` changes.
 
 ## Notification (R10)
 - `SessionNotification` shows "Tap a coin to unlock" with one profile. With two or more profiles it shows "{profileNames of locked} locked. Tap a coin to unlock." (string `notification_text_multi`).
@@ -152,7 +144,7 @@ Get the container anywhere with `context.appContainer` (extension in `FocusCoinA
 - UI helper in the UI layer: `ui/common/rememberProfileText()` (a remembered `ProfileText` for composables). No core accessor was added.
 
 ## Debug hooks (debug build only, SPEC 13.6)
-- `seed` puts all data in "Focus" with `blockAdult = false`; `seed2`'s "Night" has `blockAdult = true`; `reset` leaves "Focus" with it off (SPEC 14.8).
+- `seed` puts all data in "Focus".
 - `seed2` is `seed` plus "Night": `allowEmergency = false`, coin "Night coin" `04AABBCCDDEEFF`, sites `example.com` and `example.org`, no apps.
 - `reset` leaves one empty "Focus" with the four default sites.
 - `route` takes `--el profileId <id>`:
@@ -177,8 +169,3 @@ Get the container anywhere with `context.appContainer` (extension in `FocusCoinA
 - `fcViewModel(key) { … }`: a keyed variant of `fcViewModel`.
 - Debug: `reset` (and so `seed`, which starts with it) clears the PIN; `secure --ez on false|true`; `route settings` works as before.
 - Tests that set a PIN must clear it in `@After`: the DataStore outlives a Robolectric test.
-
-## Screens state added in v1.3 (adult sites)
-- `WebsitesUiState.blockAdult`, `.adultCount`, `.adultSwitchEnabled` (false when LOCKED and on); `WebsitesCallbacks.onBlockAdultChange` (default no-op); `WebsitesViewModel.setBlockAdult(on)`.
-- `AppsUiState.blockAdult` (selected profile). `ProfileCardState.adult`; `listEmpty` is false when `adult`.
-- `TapOutcomeExtras` carries `adult` for display-only tap intents.

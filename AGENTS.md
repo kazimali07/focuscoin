@@ -8,14 +8,13 @@ FocusCoin is a native Android app (Kotlin, Jetpack Compose, Room) that blocks ch
 
 - `app/src/main/java/com/focuscoin/app/`
   - `FocusCoinApp.kt`, `AppContainer.kt`: the Application class and the hand-written dependency container (no Hilt). `AppLock.kt`: app PIN lock state.
-  - `data/`: Room database (`FocusCoinDatabase.kt`, migrations inside), entities, DAOs, repositories, DataStore prefs, `PinStore`, `AdultSiteList`.
-  - `domain/`: pure Kotlin rules, JVM-tested: `TapHandler`, `EmergencyPolicy`, `Websites` (normalize, hostOf, match), `AdultSiteMatcher`, `StatsCalculator`, `Formatters`.
+  - `data/`: Room database (`FocusCoinDatabase.kt`, migrations inside), entities, DAOs, repositories, DataStore prefs, `PinStore`.
+  - `domain/`: pure Kotlin rules, JVM-tested: `TapHandler`, `EmergencyPolicy`, `Websites` (normalize, hostOf, match), `StatsCalculator`, `Formatters`.
   - `nfc/`: reader mode, tag routing, writing the launch tag (`CoinWriter`), UID formatting.
   - `blocker/`: the accessibility service, the overlay block screen, `BlockDecider` (pure), `BrowserHostTracker` (pure), the session notification.
   - `ui/`: Compose screens, one package per screen, plus `theme/`, `components/`, `navigation/`, `MainActivity`, `tap/TapActivity`.
-- `app/src/debug/`: debug-only test hooks (`DebugActivity`, `DebugReceiver`) and a made-up test domain for the adult list. Never in release.
+- `app/src/debug/`: debug-only test hooks (`DebugActivity`, `DebugReceiver`). Never in release.
 - `app/src/test/`: JVM and Robolectric tests. `robo/*ScreenshotTest.kt` write screen images to `qa/shots/`.
-- `app/adult-list/adult_domains.txt.gz`: the built-in adult-site list, stored gzip-compressed; the build unpacks it into the app's assets as `adult_domains.txt` (task `unpack<Variant>AdultList` in `app/build.gradle.kts`). Rebuilt with `tools/build-adult-list.py`; source and steps in `docs/ADULT_LIST.md`. Never print or paste its entries.
 - `docs/SPEC.md`: the behaviour spec (rules R1 to R15, P1 to P7, screens, limits). Read the section you need, not the whole file: list headings with `grep -n "^## \|^### " docs/SPEC.md`.
 
 ## Prerequisites

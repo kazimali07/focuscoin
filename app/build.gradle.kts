@@ -1,5 +1,4 @@
 import java.util.Properties
-import java.util.zip.GZIPInputStream
 
 plugins {
     id("com.android.application")
@@ -71,17 +70,6 @@ android {
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 
-// The built-in adult-site list (SPEC 14.2) is kept gzip-compressed in adult-list/ and unpacked into
-// each variant's assets as adult_domains.txt at build time. The bytes in the APK are the unpacked file.
-androidComponents {
-    onVariants { variant ->
-        val unpack = tasks.register<UnpackAdultList>("unpack${variant.name.replaceFirstChar { it.uppercase() }}AdultList") {
-            compressedList.set(layout.projectDirectory.file("adult-list/adult_domains.txt.gz"))
-        }
-        variant.sources.assets?.addGeneratedSourceDirectory(unpack, UnpackAdultList::outputDir)
-    }
-}
-
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.12.01")
     implementation(composeBom)
@@ -115,23 +103,4 @@ dependencies {
     testImplementation("io.github.takahirom.roborazzi:roborazzi:1.39.0")
     testImplementation("io.github.takahirom.roborazzi:roborazzi-compose:1.39.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
-}
-
-/** Writes `adult_domains.txt`, the gunzipped [compressedList], into [outputDir]. */
-abstract class UnpackAdultList : DefaultTask() {
-    @get:InputFile
-    @get:PathSensitive(PathSensitivity.NONE)
-    abstract val compressedList: RegularFileProperty
-
-    @get:OutputDirectory
-    abstract val outputDir: DirectoryProperty
-
-    @TaskAction
-    fun unpack() {
-        val target = outputDir.file("adult_domains.txt").get().asFile
-        target.parentFile.mkdirs()
-        GZIPInputStream(compressedList.get().asFile.inputStream().buffered()).use { input ->
-            target.outputStream().use { input.copyTo(it) }
-        }
-    }
 }

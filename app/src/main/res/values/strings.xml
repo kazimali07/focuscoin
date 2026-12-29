@@ -21,9 +21,6 @@
     <string name="block_count">%1$s blocked</string>
     <string name="names_separator">", "</string>
     <string name="names_last_pair">%1$s and %2$s</string>
-    <!-- SPEC 14.3 blockList with adult sites -->
-    <string name="block_list_with_adult">%1$s, adult sites</string>
-    <string name="block_list_adult_only">Adult sites</string>
 
     <string name="action_add_coin">Add coin</string>
     <string name="action_choose_apps">Choose apps</string>
@@ -125,12 +122,6 @@
         <item quantity="other">%d blocked in Chrome</item>
     </plurals>
     <string name="apps_websites_none">None blocked</string>
-    <!-- SPEC 14.4: second line when the selected profile blocks adult sites -->
-    <plurals name="apps_websites_count_adult">
-        <item quantity="one">Adult sites and %d more blocked</item>
-        <item quantity="other">Adult sites and %d more blocked</item>
-    </plurals>
-    <string name="apps_websites_adult_only">Adult sites blocked in Chrome</string>
     <string name="apps_profile_settings_row">Profile settings</string>
 
     <!-- Profile settings (SPEC 13.5) -->
@@ -163,10 +154,6 @@
     <string name="websites_remove">Remove %1$s</string>
     <string name="websites_empty_title">No websites blocked</string>
     <string name="websites_empty_body">Add a site to block it in Chrome during a session.</string>
-    <!-- SPEC 14.4 "Block adult sites" card; %1$s is the list size grouped by thousands -->
-    <string name="websites_adult_switch">Block adult sites</string>
-    <string name="websites_adult_caption">A built-in list of %1$s known adult sites. It can\'t cover every site: add any it misses below.</string>
-    <string name="websites_adult_locked">Can\'t be turned off during a session.</string>
 
     <!-- Coins -->
     <string name="coins_title">Coins</string>

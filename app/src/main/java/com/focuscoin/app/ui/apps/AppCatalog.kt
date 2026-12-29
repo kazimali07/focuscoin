@@ -29,8 +29,6 @@ data class AppsUiState(
     val blocked: List<AppRowState> = emptyList(),
     val others: List<AppRowState> = emptyList(),
     val blockedSiteCount: Int = 0,
-    /** The selected profile's "Block adult sites" switch, for the websites row (SPEC 14.4). */
-    val blockAdult: Boolean = false,
     /** Every profile in profile order. */
     val profiles: List<ProfileChoice> = emptyList(),
     val selectedProfileId: Long = 0L,

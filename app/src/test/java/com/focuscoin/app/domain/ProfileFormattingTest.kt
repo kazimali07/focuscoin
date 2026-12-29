@@ -17,8 +17,6 @@ class ProfileFormattingTest {
         blocked = "%1\$s blocked",
         separator = ", ",
         lastPair = "%1\$s and %2\$s",
-        withAdult = "%1\$s, adult sites",
-        adultOnly = "Adult sites",
     )
 
     @Test

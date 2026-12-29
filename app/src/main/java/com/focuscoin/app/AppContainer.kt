@@ -10,7 +10,6 @@ import androidx.room.Room
 import com.focuscoin.app.blocker.ServiceStatus
 import com.focuscoin.app.blocker.SessionNotification
 import com.focuscoin.app.data.ActiveBlockTracker
-import com.focuscoin.app.data.AdultSiteList
 import com.focuscoin.app.data.AppIcons
 import com.focuscoin.app.data.BlockedAppRepository
 import com.focuscoin.app.data.BlockedSiteRepository
@@ -139,24 +138,9 @@ class AppContainer(private val app: Application) {
         combine(_serviceEnabled, _serviceConnected) { enabled, connected -> enabled && connected }
             .stateIn(scope, SharingStarted.Eagerly, false)
 
-    /** The built-in adult list (SPEC 14.2), read from the assets only once some profile has the switch on. */
-    val adultSiteList = AdultSiteList(app, scope)
-
-    /**
-     * Number of domains in the shipped list, for the Websites caption (SPEC 14.4). Written by
-     * tools/build-adult-list.py next to the asset, so it is known without reading the list.
-     */
-    val adultDomainCount: Int = app.resources.getInteger(R.integer.adult_domain_count)
-
     init {
         runBlocking { loadAll() }
         refreshServiceStatus()
-        // SPEC 14.2: start loading at process start when any profile has "Block adult sites" on, and
-        // whenever a switch is turned on later (including a debug seed or reset).
-        if (profileRepository.anyBlockAdult) adultSiteList.ensureLoaded()
-        scope.launch {
-            profileRepository.profiles.collect { list -> if (list.any { it.blockAdult }) adultSiteList.ensureLoaded() }
-        }
     }
 
     /** Reads profiles, open sessions and both block lists from Room into memory (process start, debug reset). */

@@ -18,11 +18,6 @@
 !/gradlew
 !/gradlew.bat
 
-# From tools/, only the script that rebuilds the bundled adult-site list.
-!/tools/
-/tools/*
-!/tools/build-adult-list.py
-
 # Still ignored inside the allowed folders.
 /app/build/
 *.jks

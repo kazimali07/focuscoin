@@ -18,11 +18,9 @@ data class ProfileCardState(
     val sites: Int = 0,
     val hasCoin: Boolean = true,
     val allowEmergency: Boolean = true,
-    /** "Block adult sites" is on (SPEC 14.4). */
-    val adult: Boolean = false,
 ) {
-    /** Nothing to block: no apps, no websites and the adult switch off (SPEC 14.4). */
-    val listEmpty: Boolean get() = apps == 0 && sites == 0 && !adult
+    /** Nothing to block: no apps and no websites. */
+    val listEmpty: Boolean get() = apps == 0 && sites == 0
 }
 
 data class HomeUiState(

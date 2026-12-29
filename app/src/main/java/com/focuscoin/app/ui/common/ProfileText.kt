@@ -23,14 +23,11 @@ class ProfileText(context: Context) {
         blocked = res.getString(R.string.block_count),
         separator = res.getString(R.string.names_separator),
         lastPair = res.getString(R.string.names_last_pair),
-        withAdult = res.getString(R.string.block_list_with_adult),
-        adultOnly = res.getString(R.string.block_list_adult_only),
     )
 
-    /** SPEC 14.3: with [adult], ", adult sites" is added ("Adult sites" alone with nothing else). */
-    fun blockList(apps: Int, sites: Int, adult: Boolean = false): String = Formatters.blockList(apps, sites, adult, words)
+    fun blockList(apps: Int, sites: Int): String = Formatters.blockList(apps, sites, words)
 
-    fun blockCount(apps: Int, sites: Int, adult: Boolean = false): String = Formatters.blockCount(apps, sites, adult, words)
+    fun blockCount(apps: Int, sites: Int): String = Formatters.blockCount(apps, sites, words)
 
     fun profileNames(names: List<String>): String = Formatters.profileNames(names, words)
 }

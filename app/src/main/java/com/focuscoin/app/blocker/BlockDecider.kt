@@ -1,7 +1,6 @@
 package com.focuscoin.app.blocker
 
 import com.focuscoin.app.domain.ActiveBlock
-import com.focuscoin.app.domain.AdultSiteMatcher
 import com.focuscoin.app.domain.EmergencyPolicy
 import com.focuscoin.app.domain.Websites
 
@@ -76,33 +75,23 @@ class BlockDecider {
      * of the active apps gives [CoverTarget.App]; otherwise a window whose host matches the union of the
      * active domains gives [CoverTarget.Site]. The first hit wins, so a blocked browser is covered as an
      * app. [Cover.profiles] are the active blocks that block that target.
-     *
-     * SPEC 14.3: with [adultMatcher] loaded, a host that is on no active website list but on the adult
-     * list gives [CoverTarget.Site] with the matched list domain when some active block has `adult`. The
-     * blocking profiles are then those whose own domains match the host plus those with `adult`.
      */
     fun coverTarget(
         active: List<ActiveBlock>,
         ownPackage: String,
         windows: List<AppWindow>,
-        adultMatcher: AdultSiteMatcher? = null,
     ): Cover? {
         if (active.isEmpty()) return null
         val apps = active.flatMapTo(HashSet()) { it.apps }
         val domains = active.flatMapTo(HashSet()) { it.domains }
-        // SPEC 14.3: the adult list counts only once it is loaded and some LOCKED profile has the switch on.
-        val adult = adultMatcher?.takeIf { active.any { it.adult } }
-        if (apps.isEmpty() && domains.isEmpty() && adult == null) return null
+        if (apps.isEmpty() && domains.isEmpty()) return null
         for (w in windows) {
             val pkg = w.packageName ?: continue
             if (!w.isApplication || w.isPictureInPicture || pkg == ownPackage) continue
             if (pkg in apps) return Cover(CoverTarget.App(pkg), active.filter { pkg in it.apps })
             val host = w.host ?: continue
-            val listed = Websites.match(host, domains)
-            val adultHit = adult?.match(host)
-            val domain = listed ?: adultHit ?: continue
-            val blocking = active.filter { Websites.match(host, it.domains) != null || (it.adult && adultHit != null) }
-            return Cover(CoverTarget.Site(domain, pkg), blocking)
+            val domain = Websites.match(host, domains) ?: continue
+            return Cover(CoverTarget.Site(domain, pkg), active.filter { Websites.match(host, it.domains) != null })
         }
         return null
     }

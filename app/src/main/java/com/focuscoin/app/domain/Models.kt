@@ -30,9 +30,9 @@ enum class WriteResult {
 sealed interface TapOutcome {
     /**
      * The tapped coin's profile was IDLE and is now LOCKED, blocking [appCount] apps and [siteCount]
-     * websites, and adult sites when [adult] (SPEC 14.4).
+     * websites.
      */
-    data class Locked(val profileName: String, val appCount: Int, val siteCount: Int, val adult: Boolean = false) : TapOutcome
+    data class Locked(val profileName: String, val appCount: Int, val siteCount: Int) : TapOutcome
 
     /** The tapped coin's profile was LOCKED for [durationMs] and is now IDLE. */
     data class Unlocked(val profileName: String, val durationMs: Long) : TapOutcome
@@ -57,8 +57,6 @@ data class ActiveBlock(
     val domains: Set<String>,
     val allowEmergency: Boolean,
     val startedAt: Long,
-    /** The profile's "Block adult sites" switch (SPEC 14.3). */
-    val adult: Boolean = false,
 )
 
 /** Emergency allowance for the current calendar month (R8). */

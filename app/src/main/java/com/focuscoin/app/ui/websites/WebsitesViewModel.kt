@@ -34,19 +34,16 @@ class WebsitesViewModel(private val container: AppContainer, private val saved: 
         input = input.value,
         error = error.value,
         profileLabel = label(),
-        blockAdult = container.profileRepository.find(profileId)?.blockAdult ?: false,
-        adultCount = container.adultDomainCount,
     )
 
-    private data class ProfileState(val domains: Set<String>, val locked: Boolean, val label: String?, val blockAdult: Boolean)
+    private data class ProfileState(val domains: Set<String>, val locked: Boolean, val label: String?)
 
     private val profileState = combine(
         repository.domainsFlow(profileId),
         container.sessionRepository.lockedFlow(profileId),
         container.profileRepository.profiles,
     ) { domains, locked, profiles ->
-        val profile = profiles.firstOrNull { it.id == profileId }
-        ProfileState(domains, locked, if (profiles.size >= 2) profile?.name else null, profile?.blockAdult ?: false)
+        ProfileState(domains, locked, if (profiles.size >= 2) profiles.firstOrNull { it.id == profileId }?.name else null)
     }
 
     val state: StateFlow<WebsitesUiState> = combine(profileState, input, error) { p, text, err ->
@@ -56,15 +53,8 @@ class WebsitesViewModel(private val container: AppContainer, private val saved: 
             input = text,
             error = err,
             profileLabel = p.label,
-            blockAdult = p.blockAdult,
-            adultCount = container.adultDomainCount,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), current())
-
-    /** SPEC 14.1: turning the switch off is refused by the repository while the profile is LOCKED. */
-    fun setBlockAdult(on: Boolean) {
-        viewModelScope.launch { container.profileRepository.setBlockAdult(profileId, on) }
-    }
 
     /** Editing the field clears a previous error. */
     fun onInputChange(value: String) {

@@ -99,25 +99,25 @@ class FlowScreensScreenshotTest {
         BlockScreen(BlockUiState("youtube.com", null, 83 * 60_000L + 45_000L, BlockKind.SITE), BlockCallbacks({}, {}))
     }
 
-    @Test fun websites_empty() = rule.shot("websites_empty") { WebsitesScreen(WebsitesUiState(adultCount = fx.ADULT_COUNT), websitesCallbacks) }
+    @Test fun websites_empty() = rule.shot("websites_empty") { WebsitesScreen(WebsitesUiState(), websitesCallbacks) }
 
     @Test fun websites() = rule.shot("websites") {
-        WebsitesScreen(WebsitesUiState(adultCount = fx.ADULT_COUNT, sites = sites, input = "twitch.tv"), websitesCallbacks)
+        WebsitesScreen(WebsitesUiState(sites = sites, input = "twitch.tv"), websitesCallbacks)
     }
 
     @Test fun websites_locked() = rule.shot("websites_locked") {
-        WebsitesScreen(WebsitesUiState(adultCount = fx.ADULT_COUNT, sites = sites, locked = true), websitesCallbacks)
+        WebsitesScreen(WebsitesUiState(sites = sites, locked = true), websitesCallbacks)
     }
 
     @Test fun websites_error() = rule.shot("websites_error") {
         WebsitesScreen(
-            WebsitesUiState(adultCount = fx.ADULT_COUNT, sites = sites, input = "www.youtube.com", error = WebsiteInputError.Duplicate("youtube.com")),
+            WebsitesUiState(sites = sites, input = "www.youtube.com", error = WebsiteInputError.Duplicate("youtube.com")),
             websitesCallbacks,
         )
     }
 
     @Test fun websites_error_invalid() = rule.shot("websites_error_invalid") {
-        WebsitesScreen(WebsitesUiState(adultCount = fx.ADULT_COUNT, sites = sites, input = "not a site", error = WebsiteInputError.Invalid), websitesCallbacks)
+        WebsitesScreen(WebsitesUiState(sites = sites, input = "not a site", error = WebsiteInputError.Invalid), websitesCallbacks)
     }
 
     @Test fun emergency_ready() = rule.shot("emergency_ready") {

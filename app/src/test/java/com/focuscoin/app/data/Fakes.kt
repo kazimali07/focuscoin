@@ -39,7 +39,6 @@ class FakeProfileDao : ProfileDao {
 
     override suspend fun rename(id: Long, name: String): Int = update(id) { it.copy(name = name) }
     override suspend fun setAllowEmergency(id: Long, allow: Boolean): Int = update(id) { it.copy(allowEmergency = allow) }
-    override suspend fun setBlockAdult(id: Long, on: Boolean): Int = update(id) { it.copy(blockAdult = on) }
 
     override suspend fun delete(id: Long): Int {
         val before = rows.value.size

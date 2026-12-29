@@ -55,14 +55,14 @@ class TapHandler(
         if (!isBlockingOn()) return TapOutcome.NeedsSetup(SetupProblem.SERVICE_OFF, profile.id, profile.name)
         val appCount = blockedApps.packagesOf(profile.id).size
         val siteCount = blockedSites.domainsOf(profile.id).size
-        // R2 (SPEC 14.1): a lock needs a blocked app, a website, or "Block adult sites" on.
-        if (appCount == 0 && siteCount == 0 && !profile.blockAdult) {
+        // R2 (SPEC 13.2): a lock needs a blocked app or a website.
+        if (appCount == 0 && siteCount == 0) {
             return TapOutcome.NeedsSetup(SetupProblem.NOTHING_TO_BLOCK, profile.id, profile.name)
         }
         sessions.start(profile.id, coin.id) ?: return TapOutcome.Ignored
         lastChangeAt[profile.id] = now
         coins.markUsed(coin.id, now)
-        TapOutcome.Locked(profile.name, appCount, siteCount, adult = profile.blockAdult)
+        TapOutcome.Locked(profile.name, appCount, siteCount)
     }
 
     /** Enabled in settings and connected; waits briefly for a service that is enabled but still connecting. */

@@ -9,8 +9,7 @@ import java.util.Locale
  * The words [Formatters.blockList], [Formatters.blockCount] and [Formatters.profileNames] join, read
  * from strings.xml by `ui.common.ProfileText` so no user-facing text lives in Kotlin.
  * [both] is "%1$s, %2$s" (apps then websites), [blocked] is "%1$s blocked", [separator] is ", " and
- * [lastPair] is "%1$s and %2$s". SPEC 14.3: [withAdult] is "%1$s, adult sites" and [adultOnly] is
- * "Adult sites".
+ * [lastPair] is "%1$s and %2$s".
  */
 class ListWords(
     val apps: (Int) -> String,
@@ -19,8 +18,6 @@ class ListWords(
     val blocked: String,
     val separator: String,
     val lastPair: String,
-    val withAdult: String,
-    val adultOnly: String,
 )
 
 object Formatters {
@@ -69,26 +66,9 @@ object Formatters {
         }
     }
 
-    /**
-     * SPEC 14.3 `blockList(apps, sites, adult)`: the v1.2 text followed by ", adult sites" when [adult];
-     * "Adult sites" when [adult] with no apps and no websites. "4 apps, 2 websites, adult sites".
-     */
-    fun blockList(apps: Int, sites: Int, adult: Boolean, words: ListWords): String {
-        val base = blockList(apps, sites, words)
-        return when {
-            !adult -> base
-            base.isEmpty() -> words.adultOnly
-            else -> words.withAdult.format(Locale.ROOT, base)
-        }
-    }
-
     /** SPEC 13.4 `blockCount`: [blockList] followed by " blocked", for example "4 apps, 2 websites blocked". */
     fun blockCount(apps: Int, sites: Int, words: ListWords): String =
         words.blocked.format(Locale.ROOT, blockList(apps, sites, words))
-
-    /** SPEC 14.3 `blockCount` with `adult`: "1 website, adult sites blocked", "Adult sites blocked". */
-    fun blockCount(apps: Int, sites: Int, adult: Boolean, words: ListWords): String =
-        words.blocked.format(Locale.ROOT, blockList(apps, sites, adult, words))
 
     /** SPEC 13.4 `profileNames`: "Focus", "Focus and Night", "Focus, Night and Work". Empty for no names. */
     fun profileNames(names: List<String>, words: ListWords): String = when (names.size) {

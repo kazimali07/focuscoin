@@ -89,21 +89,6 @@ class ProfileRepository(
     }
 
     /**
-     * SPEC 14.1 R6/R14: the "Block adult sites" switch. Turning it off is refused (SESSION_ACTIVE) while
-     * [id] is LOCKED; turning it on is always allowed. NOT_FOUND for a missing profile.
-     */
-    suspend fun setBlockAdult(id: Long, on: Boolean): WriteResult {
-        if (!on && sessions.isLocked(id)) return WriteResult.SESSION_ACTIVE
-        if (dao.setBlockAdult(id, on) == 0) return WriteResult.NOT_FOUND
-        _profiles.value = dao.getAll()
-        changes.fire()
-        return WriteResult.OK
-    }
-
-    /** Whether any profile has "Block adult sites" on (SPEC 14.2: the list is loaded then). */
-    val anyBlockAdult: Boolean get() = _profiles.value.any { it.blockAdult }
-
-    /**
      * R15: deletes [id] with its coins, blocked apps and blocked sites in one transaction; its finished
      * sessions stay. Refused with ONLY_PROFILE for the only profile and SESSION_ACTIVE while it is LOCKED.
      */

@@ -24,9 +24,6 @@ interface ProfileDao {
     @Query("UPDATE profiles SET allowEmergency = :allow WHERE id = :id")
     suspend fun setAllowEmergency(id: Long, allow: Boolean): Int
 
-    @Query("UPDATE profiles SET blockAdult = :on WHERE id = :id")
-    suspend fun setBlockAdult(id: Long, on: Boolean): Int
-
     @Query("DELETE FROM profiles WHERE id = :id")
     suspend fun delete(id: Long): Int
 }

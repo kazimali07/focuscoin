@@ -59,7 +59,7 @@ fun TapScreen(state: TapUiState, callbacks: TapCallbacks) {
             is TapOutcome.Locked -> Message(
                 if (state.multiProfile) stringResource(R.string.tap_locked_title_profile, outcome.profileName)
                 else stringResource(R.string.tap_locked_title),
-                stringResource(R.string.tap_locked_body, rememberProfileText().blockCount(outcome.appCount, outcome.siteCount, outcome.adult)),
+                stringResource(R.string.tap_locked_body, rememberProfileText().blockCount(outcome.appCount, outcome.siteCount)),
             )
             is TapOutcome.Unlocked -> Message(
                 if (state.multiProfile) stringResource(R.string.tap_unlocked_title_profile, outcome.profileName)

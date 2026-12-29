@@ -123,19 +123,6 @@ class DebugActivityTest {
         assertEquals(Websites.DEFAULT_SITES.toSet(), container.blockedSiteRepository.blockedDomains.value)
     }
 
-    /** SPEC 14.8: seed leaves Focus's adult switch off, seed2 turns it on for Night, reset turns it off. */
-    @Test
-    fun seedLeavesAdultSitesOffAndSeed2TurnsThemOnForNight() {
-        runBlocking { container.profileRepository.setBlockAdult(RoboSupport.FOCUS, true) }
-        debug("seed")
-        assertEquals(listOf("Focus" to false), container.profileRepository.profiles.value.map { it.name to it.blockAdult })
-        debug("seed2")
-        assertEquals(listOf("Focus" to false, "Night" to true), container.profileRepository.profiles.value.map { it.name to it.blockAdult })
-        RoboSupport.pumpUntil(what = "adult list loaded after seed2") { container.adultSiteList.matcher.value != null }
-        debug("reset")
-        assertEquals(listOf("Focus" to false), container.profileRepository.profiles.value.map { it.name to it.blockAdult })
-    }
-
     @Test
     fun routeAcceptsWebsites() {
         debug("route", "route" to "websites")

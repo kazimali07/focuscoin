@@ -147,7 +147,7 @@ class ProfileScreensScreenshotTest {
     }
 
     @Test fun websites_profile_label() = rule.shot("websites_profile_label") {
-        WebsitesScreen(WebsitesUiState(adultCount = fx.ADULT_COUNT, sites = listOf("example.com", "example.org"), profileLabel = "Night"), WebsitesCallbacks({}, {}, {}, {}))
+        WebsitesScreen(WebsitesUiState(sites = listOf("example.com", "example.org"), profileLabel = "Night"), WebsitesCallbacks({}, {}, {}, {}))
     }
 
     // ---- Profile settings ----

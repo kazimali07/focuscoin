@@ -373,7 +373,7 @@ Same overlay window and composable as 6.8, with these differences: a globe glyph
 
 Everything in sections 1–12 stays as written unless this section says otherwise. Version becomes `versionName "1.2.0"`, `versionCode 3`.
 
-Request (1 Dec 2026): a second coin that belongs to a separate profile with its own block list, for example a night profile that blocks explicit sites. Each coin starts and stops only its own profile, and two profiles can run at the same time. Decisions the same day: no bundled list of adult sites (the user types their own; replaced by section 14); emergency unlock is a switch per profile.
+Request (1 Dec 2026): a second coin that belongs to a separate profile with its own block list, for example a night profile. Each coin starts and stops only its own profile, and two profiles can run at the same time. Decisions the same day: no bundled list of sites (the user types their own); emergency unlock is a switch per profile.
 
 ### 13.1 Concept
 
@@ -458,40 +458,11 @@ All copy is final. Keep to the tokens and components of section 7.
 - Profiles start and stop by coin only; there is no schedule.
 - A coin cannot be moved to another profile; delete it and add it again.
 
-## 14. Adult sites and app PIN (v1.3)
+## 14. App PIN (v1.3)
 
-Request (1 Dec 2026): a built-in block of adult sites, available on every profile, and a PIN to open the app for privacy. Decisions: one switch per profile backed by a built-in list, and an app PIN that a coin tap resets. `versionName "1.3.0"`, `versionCode 4`. Sections 1–13 hold except where this section says otherwise.
+Request (1 Dec 2026): a PIN to open the app for privacy. Decision: an app PIN that a coin tap resets. `versionName "1.3.0"`, `versionCode 4`. Sections 1–13 hold except where this section says otherwise.
 
-### 14.1 Adult sites: rules
-
-- A profile has a switch, `blockAdult`. While the profile is `LOCKED` and the switch is on, a Chrome page whose host is on the built-in adult list is blocked exactly like a listed website (12.4–12.6, R7 in 13.2).
-- **R2** changes: a lock needs at least one blocked app, or one website, or `blockAdult` on.
-- **R6 and R14**: while its profile is `LOCKED` the switch can be turned on but not off. Enforced in the repository as well as the UI.
-- The address bar is read while some `LOCKED` profile has at least one website or has `blockAdult` on.
-- The app still has no network permission: the list ships inside the APK. No host is logged or persisted, as before.
-
-### 14.2 The list
-
-- Asset `adult_domains.txt`: one domain per line, lowercase, no leading `www.`, sorted, no duplicates, no comments, no blank lines. Every line is returned unchanged by `normalize` (12.3). At least 10,000 lines; the asset is at most 3 MB. In the source tree it is stored gzip-compressed at `app/adult-list/adult_domains.txt.gz`; the build unpacks it into the app's assets as `adult_domains.txt`.
-- Built once at development time from a public adult-only blocklist whose licence permits redistribution. `docs/ADULT_LIST.md` records the source URL, the licence, the download date, the number of domains and the conversion steps; the conversion script is in `tools/`.
-- `AdultSiteMatcher` (pure Kotlin in `domain/`): built from a sequence of domains. It keeps a sorted `LongArray` of 64-bit FNV-1a hashes, not the strings. `match(host): String?` tries `host`, then each parent domain that still has two or more labels, longest first, and returns the first one whose hash is present, else null. A single label never matches.
-- `AdultSiteList` (in `data/`) reads the asset off the main thread and exposes `matcher: StateFlow<AdultSiteMatcher?>`. Loading starts at process start when any profile has `blockAdult` on, and whenever a switch is turned on. The service re-evaluates when the matcher becomes available; until then adult sites are not matched.
-- Debug builds add one more domain, `focuscoin-adult-test.example`, so device checks never open a real adult site.
-
-### 14.3 Adult sites: data and domain
-
-- Database version 4. `Profile` gains `blockAdult: Boolean`. `Migration(3, 4)` adds the column (`INTEGER NOT NULL DEFAULT 0`) and then sets it to 1 on every existing profile, because the request was to turn it on for the profiles that already existed. A fresh install and every profile created later start with it off. **Never** a destructive fallback (12.2).
-- `ActiveBlock` gains `adult: Boolean`. `BlockDecider.coverTarget` also takes the matcher (nullable). For a window host the `Site` domain is `match(host, union of the active domains)` when that is not null, otherwise `matcher.match(host)` when some active block has `adult`. `Cover.profiles` holds the active blocks whose own domains match the host, plus those with `adult` when the matcher matches the host, in profile order.
-- Formatters: `blockList(apps, sites, adult)` is the v1.2 text followed by ", adult sites" when `adult`; with no apps and no websites it is "Adult sites". Examples: "4 apps, 2 websites, adult sites", "1 website, adult sites", "Adult sites". `blockCount` stays `blockList` followed by " blocked".
-
-### 14.4 Adult sites: screens
-
-All copy is final.
-
-- **Websites** (per profile). Between the body text (or the session notice) and the "Add a website" field, a card with one switch row. Title "Block adult sites". Caption: "A built-in list of {count} known adult sites. It can't cover every site: add any it misses below." with {count} grouped by thousands ("71,204"). When the profile is `LOCKED` and the switch is on, it is disabled and the caption is "Can't be turned off during a session."
-- **Apps tab**, Websites row, second line when the selected profile has the switch on: "Adult sites and {n} more blocked" (kept short: the longer line was cut off at phone width), or "Adult sites blocked in Chrome" when it has no websites. Unchanged when the switch is off.
-- **Home** (locked line and ProfileCard) and the **tap result** use `blockList` and `blockCount` with `adult`. "Nothing to block" (Home alert) and `NOTHING_TO_BLOCK` do not apply to a profile with the switch on.
-- **Block screen**: as 12.6, with the matched list domain in "{domain} is locked".
+Sections 14.1 to 14.4 described a built-in site list that has been removed; their numbers are not reused. Users add the websites they want blocked by hand (section 12). Database version 4 stays: `Migration(3, 4)` adds the column `blockAdult` to `profiles`, which nothing reads any more (`Profile.retiredSwitch`). A profile that had only that switch on has nothing to block, so R2 in 13.2 gives `NOTHING_TO_BLOCK`. **Never** a destructive fallback (12.2).
 
 ### 14.5 App PIN: rules
 
@@ -521,21 +492,19 @@ All copy is final.
 
 ### 14.8 Debug hooks
 
-- `seed` gives "Focus" `blockAdult = false`; `seed2` gives "Night" `blockAdult = true`. Neither sets a PIN. `reset` also removes the PIN.
+- `seed` and `seed2` do not set a PIN. `reset` also removes the PIN.
 - New `secure` with `--ez on false`: drops `FLAG_SECURE` until the process ends, so screens can be captured.
 - `route` accepts `settings`.
 
 ### 14.9 Tests and pictures
 
-- Adult sites, unit tests: migration 3 → 4 from a real version-3 database file holding two profiles, coins, blocked apps, blocked sites, finished sessions and one open session (every row survives, both profiles have `blockAdult = 1`, the open session is still open, Room validates the result); a fresh database has `blockAdult = 0`; an `AdultSiteMatcher` table (exact, subdomain, deeper subdomain, a longer name that only ends with the same letters, single label, empty); the shipped asset (at least 10,000 lines, sorted, unique, every line unchanged by `normalize`, and the first, middle and last lines match as themselves and with `m.` in front); `BlockDecider` with the matcher (adult-only profile, two profiles with one adult, a host on a website list and on the adult list, matcher null); `TapHandler` R2 for an adult-only profile; the repository guard (on allowed, off refused while `LOCKED`); `blockList` and `blockCount` with `adult`; the service test with an adult-only profile.
+- Database, unit tests: migration 3 → 4 from a real version-3 database file holding two profiles, coins, blocked apps, blocked sites, finished sessions and one open session (every row survives, the open session is still open, Room validates the result); `TapHandler` R2 for a profile with only the retired switch stored as on.
 - App PIN, unit tests: `PinStore` (set and verify, the wrong count survives a new instance, the wait from the fifth wrong entry, the wait ends by the clock, the right PIN clears the count, `replace`, `clear`, nothing stored contains the PIN); `AppLock` (locked at start exactly when a PIN is set, unlock, relock on stop, setting a PIN does not lock); a coin on the reset screen leaves every profile's state and the session table unchanged; an unregistered coin changes nothing.
-- Screen images (Roborazzi, into `qa\shots`): Websites with the switch off, on, and locked with it on; the Apps tab row with adult sites, with and without websites; a Home card and a tap result with adult sites; Settings with the PIN off and on; the PIN screen empty, with two digits, wrong, and waiting; "Choose a PIN", "Enter it again" and the mismatch error; Reset waiting for a coin, with an unregistered coin, and with NFC off. Every earlier image is still produced and changes only where this section changes a screen.
+- Screen images (Roborazzi, into `qa\shots`): Settings with the PIN off and on; the PIN screen empty, with two digits, wrong, and waiting; "Choose a PIN", "Enter it again" and the mismatch error; Reset waiting for a coin, with an unregistered coin, and with NFC off. Every earlier image is still produced and changes only where this section changes a screen.
 - `NavigationFlowTest`: locked app → PIN screen → right PIN → Home; a request for the Apps tab while locked shows the PIN screen, then Apps; the Emergency unlock route while locked shows without the PIN, and closing it shows the PIN screen; "Forgot PIN?" → coin → new PIN → app open.
 - The 374 tests of v1.2 still pass, changed only where this section changes behaviour.
 
 ### 14.10 Known limitations (v1.3)
 
-- The list holds known sites only and works only in Chrome. A site it misses can be added by hand.
-- A site that is wrongly on the list can only be opened with the switch off; there is no allow-list.
 - The PIN keeps out someone who picks up the unlocked phone. Anyone holding the phone and one of its coins can reset it.
 - The tap result and the notification still show profile names without the PIN.

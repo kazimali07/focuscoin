@@ -221,7 +221,7 @@ class DatabaseMigrationTest {
             runBlocking {
                 val profiles = db.profileDao().getAll()
                 assertEquals(1, profiles.size)
-                assertEquals(Profile(1, "Focus", allowEmergency = true, createdAt = profiles.single().createdAt, blockAdult = true), profiles.single())
+                assertEquals(Profile(1, "Focus", allowEmergency = true, createdAt = profiles.single().createdAt, retiredSwitch = true), profiles.single())
                 assertEquals(
                     listOf(Coin(3, "04A1B2C3D4E5F6", "Desk coin", 1_700_000_000_000L, 1_700_000_500_000L, true, profileId = 1)),
                     db.coinDao().observeAll().first(),
@@ -276,7 +276,7 @@ class DatabaseMigrationTest {
         }
     }
 
-    // ---- 3 -> 4 (SPEC 14.3) from a real FocusCoin 1.2.0 file ----
+    // ---- 3 -> 4 (SPEC 14) from a real FocusCoin 1.2.0 file ----
 
     /**
      * A v1.2 database: profiles Focus and Night, a coin each, blocked apps and sites on both, two finished
@@ -311,7 +311,7 @@ class DatabaseMigrationTest {
     }
 
     @Test
-    fun migration3To4KeepsEveryRowTurnsAdultSitesOnForBothProfilesAndKeepsTheOpenSessionOpen() {
+    fun migration3To4KeepsEveryRowAndTheOpenSessionOpen() {
         createFilledVersion3Database()
         // Opening through the real container runs the migration and Room's own schema validation.
         val container = AppContainer(app)
@@ -320,8 +320,8 @@ class DatabaseMigrationTest {
             runBlocking {
                 assertEquals(
                     listOf(
-                        Profile(1, "Focus", allowEmergency = true, createdAt = 1_700_000_000_000L, blockAdult = true),
-                        Profile(2, "Night", allowEmergency = false, createdAt = 1_700_000_050_000L, blockAdult = true),
+                        Profile(1, "Focus", allowEmergency = true, createdAt = 1_700_000_000_000L, retiredSwitch = true),
+                        Profile(2, "Night", allowEmergency = false, createdAt = 1_700_000_050_000L, retiredSwitch = true),
                     ),
                     db.profileDao().getAll(),
                 )
@@ -349,10 +349,9 @@ class DatabaseMigrationTest {
                     db.sessionDao().observeAll().first(),
                 )
             }
-            // Night's session is still open, and the blocker sees it with adult sites on.
+            // Night's session is still open, and the blocker sees it.
             val block = container.activeBlocks.value.single()
             assertEquals(2L, block.profileId)
-            assertTrue(block.adult)
             assertEquals(setOf("example.com"), block.domains)
             assertEquals(4, db.openHelper.readableDatabase.version)
         } finally {
@@ -372,18 +371,8 @@ class DatabaseMigrationTest {
     }
 
     @Test
-    fun freshDatabaseHasAdultSitesOff() {
-        val container = RoboSupport.container
-        assertEquals(listOf(false), container.profileRepository.profiles.value.map { it.blockAdult })
-        assertEquals(listOf(false), runBlocking { container.database.profileDao().getAll() }.map { it.blockAdult })
-        assertEquals(4, container.database.openHelper.readableDatabase.version)
-    }
-
-    @Test
-    fun aProfileCreatedLaterStartsWithAdultSitesOff() {
-        val container = RoboSupport.container
-        val night = runBlocking { container.coinRepository.addToNewProfile("04AABBCCDDEEFF", "Night coin", false, "Night") }.coin!!.profileId
-        assertEquals(false, container.profileRepository.find(night)!!.blockAdult)
+    fun freshDatabaseIsVersion4() {
+        assertEquals(4, RoboSupport.container.database.openHelper.readableDatabase.version)
     }
 
     // ---- Fresh install ----

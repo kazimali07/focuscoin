@@ -23,9 +23,6 @@ object ShotFixtures {
     const val LONG_COIN_NAME = "Extremely Long Coin Name" // 24 characters
     const val LONG_PROFILE_NAME = "Late night wind-down" // 20 characters, the most a profile name allows
 
-    /** Size of the built-in adult list, for the Websites caption (SPEC 14.4). */
-    val ADULT_COUNT: Int get() = RoboSupport.app.resources.getInteger(com.focuscoin.app.R.integer.adult_domain_count)
-
     private val zone: ZoneId = ZoneId.systemDefault()
     val today: LocalDate = LocalDate.of(2026, 11, 28)
 

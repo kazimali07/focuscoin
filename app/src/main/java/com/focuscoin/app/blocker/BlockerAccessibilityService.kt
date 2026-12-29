@@ -25,14 +25,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
- * R7 / R13 / SPEC 5, 12, 13, 14: covers what any LOCKED profile blocks with [BlockOverlay]. It reads which
- * package each visible window belongs to and, only while some LOCKED profile has a website or blocks
- * adult sites, the address-bar node of supported browser windows (found by view id, the tree is never
- * walked). Nothing read is persisted and no URL, host or address-bar text is ever logged.
+ * R7 / R13 / SPEC 5, 12, 13: covers what any LOCKED profile blocks with [BlockOverlay]. It reads which
+ * package each visible window belongs to and, only while some LOCKED profile has a website, the
+ * address-bar node of supported browser windows (found by view id, the tree is never walked). Nothing
+ * read is persisted and no URL, host or address-bar text is ever logged.
  *
  * The show/hide decision is [BlockDecider.coverTarget], re-evaluated on every event, on session,
  * block-list and website-list changes, and on a 1 s heartbeat while LOCKED and the screen is
@@ -115,9 +114,8 @@ class BlockerAccessibilityService : AccessibilityService() {
         val container = appContainer
         // Main.immediate: the collector runs its first evaluation synchronously, right here. Any change to
         // the locked profiles or their block lists re-evaluates (SPEC 13.4).
-        // SPEC 14.2: also re-evaluated when the adult list becomes available.
         stateJob = scope.launch {
-            combine(container.activeBlocks, container.adultSiteList.matcher) { blocks, matcher -> blocks to matcher }.collect {
+            container.activeBlocks.collect {
                 updateHeartbeat()
                 evaluate()
             }
@@ -141,12 +139,11 @@ class BlockerAccessibilityService : AccessibilityService() {
         val container = appContainer
         val active = container.activeBlocks.value
         val locked = active.isNotEmpty()
-        // The address bar is read only while some LOCKED profile has at least one website or has
-        // "Block adult sites" on (SPEC 13.2 R7, 14.1).
-        val readHosts = active.any { it.domains.isNotEmpty() || it.adult }
+        // The address bar is read only while some LOCKED profile has at least one website (SPEC 13.2 R7).
+        val readHosts = active.any { it.domains.isNotEmpty() }
         if (!readHosts) hostTracker.clear()
-        val windows = if (active.any { it.apps.isNotEmpty() || it.domains.isNotEmpty() || it.adult }) readVisibleWindows(readHosts) else emptyList()
-        val cover = decider.coverTarget(active, packageName, windows, container.adultSiteList.matcher.value)
+        val windows = if (active.any { it.apps.isNotEmpty() || it.domains.isNotEmpty() }) readVisibleWindows(readHosts) else emptyList()
+        val cover = decider.coverTarget(active, packageName, windows)
         if (cover == null) hideOverlay() else showOverlay(overlay, cover)
         if (!locked) decider.reset()
     }

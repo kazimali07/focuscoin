@@ -39,7 +39,6 @@ class ActiveBlockTracker(
             domains = sites.domainsOf(s.profileId),
             allowEmergency = profile?.allowEmergency ?: false,
             startedAt = s.startedAt,
-            adult = profile?.blockAdult ?: false,
         )
     }.sortedBy { it.profileId }
 }

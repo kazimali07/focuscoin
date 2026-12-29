@@ -83,9 +83,9 @@ abstract class FocusCoinDatabase : RoomDatabase() {
         }
 
         /**
-         * v1.2 -> v1.3 (SPEC 14.3): adds the "Block adult sites" switch and turns it on for every existing
-         * profile, because the update was meant to turn it on for the existing profiles. Only a column is added; no row or table
-         * is dropped, and an open session stays open. A fresh install and later profiles start with it off.
+         * v1.2 -> v1.3: adds a column for a switch that has since been removed ([Profile.retiredSwitch]).
+         * Kept exactly as released. Only a column is added; no row or table is dropped, and an open session
+         * stays open.
          */
         val migration3To4: Migration = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
@@ -94,7 +94,7 @@ abstract class FocusCoinDatabase : RoomDatabase() {
             }
         }
 
-        /** Fresh install (SPEC 13.3, 14.3): profile 1 "Focus" with the default sites and `blockAdult` off. */
+        /** Fresh install (SPEC 13.3): profile 1 "Focus" with the default sites. */
         fun seedCallback(now: () -> Long): Callback = object : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 val at = now()
@@ -112,7 +112,7 @@ abstract class FocusCoinDatabase : RoomDatabase() {
         }
 
         // Identical to what Room generated for version 3 (checked by Room's own validation in DatabaseMigrationTest).
-        // migration2To3 must keep creating the version-3 profiles table; migration3To4 then adds `blockAdult`.
+        // migration2To3 must keep creating the version-3 profiles table; migration3To4 then adds its column.
         private const val CREATE_PROFILES =
             "CREATE TABLE IF NOT EXISTS `profiles` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `name` TEXT NOT NULL, " +
                 "`allowEmergency` INTEGER NOT NULL, `createdAt` INTEGER NOT NULL)"
